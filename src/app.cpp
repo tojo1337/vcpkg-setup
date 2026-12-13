@@ -22,8 +22,9 @@ struct CommentBody
     std::string body;
 };
 
-struct DemoJson {
-    std::string data; 
+struct DemoJson
+{
+    std::string data;
 };
 
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ResponseData, userId, id, title, body)
@@ -64,6 +65,10 @@ int main()
     demo_json.data = "Hello world here";
     nlohmann::json demo_json_obj = demo_json;
     std::string demo_json_str = demo_json_obj.dump();
-    std::cout<<"This is the json created in here : "<<demo_json_str<<std::endl;
+    std::cout << "This is the json created in here : " << demo_json_str << std::endl;
+    const char * proc_exec = std::getenv("proc_exec");
+    if(!proc_exec){
+        proc_exec = "my_proc";
+    }
     return 0;
 }
