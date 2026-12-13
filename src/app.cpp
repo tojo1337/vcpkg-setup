@@ -4,6 +4,7 @@
 #include <nlohmann/json.hpp>
 #include <string>
 #include <iostream>
+#include <cryptopp/aes.h>
 
 struct ResponseData
 {
