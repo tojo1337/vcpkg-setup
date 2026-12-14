@@ -5,32 +5,8 @@
 #include <string>
 #include <iostream>
 #include <cryptopp/aes.h>
-
-struct ResponseData
-{
-    int userId;
-    int id;
-    std::string title;
-    std::string body;
-};
-
-struct CommentBody
-{
-    int postId;
-    int id;
-    std::string name;
-    std::string email;
-    std::string body;
-};
-
-struct DemoJson
-{
-    std::string data;
-};
-
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ResponseData, userId, id, title, body)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(CommentBody, postId, id, name, email, body)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(DemoJson, data)
+#include "./models/mislanious_structs.hpp"
+#include "./utils/b64_encoder.hpp"
 
 int main()
 {
@@ -67,9 +43,14 @@ int main()
     nlohmann::json demo_json_obj = demo_json;
     std::string demo_json_str = demo_json_obj.dump();
     std::cout << "This is the json created in here : " << demo_json_str << std::endl;
-    const char * proc_exec = std::getenv("proc_exec");
-    if(!proc_exec){
+    const char *proc_exec = std::getenv("proc_exec");
+    if (!proc_exec)
+    {
         proc_exec = "my_proc";
     }
+    std::string data = "Hello world here";
+    std::string cipher_text = b64_encoder::encode(data);
+    std::string plain_text = b64_encoder::decode(cipher_text);
+    std::cout << "Raw data : " << data << " encoded data : " << cipher_text << " decoded data : " << plain_text << std::endl;
     return 0;
 }
