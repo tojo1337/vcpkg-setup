@@ -7,6 +7,44 @@
 #include <cryptopp/aes.h>
 #include "./models/mislanious_structs.hpp"
 #include "./utils/b64_encoder.hpp"
+#include <boost/di.hpp>
+#include "./utils/demo_dep.hpp"
+
+class app
+{
+private:
+    int count_;
+    b64_encoder b64_lib;
+    demo_dep demo_;
+
+public:
+    app(int count, b64_encoder b64_lib, demo_dep demo);
+    ~app();
+    void runApp();
+};
+
+app::app(int count, b64_encoder b64_encoder, demo_dep demo) : count_(count), b64_lib(b64_encoder), demo_(demo)
+{
+    std::cout << "Inside main of di container" << std::endl;
+    std::cout << "This is the injected value : " << count_ << std::endl;
+}
+
+app::~app() {}
+
+void app::runApp()
+{
+    std::string data;
+    std::cout << "Enter something : ";
+    std::getline(std::cin, data);
+    std::cout << "You have entered : " << data << std::endl;
+    std::string encoded = b64_lib.encode(data);
+    std::cout << "Encoded string : " << encoded << std::endl;
+    std::string decoded = b64_lib.decode(encoded);
+    std::cout << "Decoded : " << decoded << std::endl;
+    demo_.print_vals();
+}
+
+namespace di = boost::di;
 
 int main()
 {
@@ -48,9 +86,10 @@ int main()
     {
         proc_exec = "my_proc";
     }
-    std::string data = "Hello world here";
-    std::string cipher_text = b64_encoder::encode(data);
-    std::string plain_text = b64_encoder::decode(cipher_text);
-    std::cout << "Raw data : " << data << " encoded data : " << cipher_text << " decoded data : " << plain_text << std::endl;
+    auto injector = di::make_injector(
+    di::bind<int>().to(100),
+    di::bind<int>().named(a_val{}).to(200),
+    di::bind<int>().named(b_val{}).to(400));
+    injector.create<app>().runApp();
     return 0;
 }

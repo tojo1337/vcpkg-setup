@@ -1,7 +1,8 @@
 {
   "dependencies": [
     "cpr",
+    "cryptopp",
     "nlohmann-json",
-    "cryptopp"
+    "bext-di"
   ]
 }
