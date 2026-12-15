@@ -9,6 +9,9 @@
 #include "./utils/b64_encoder.hpp"
 #include <boost/di.hpp>
 #include "./utils/demo_dep.hpp"
+#include "./utils/inf_example.hpp"
+#include "./utils/demo_async.hpp"
+#include <boost/asio.hpp>
 
 class app
 {
@@ -16,14 +19,21 @@ private:
     int count_;
     b64_encoder b64_lib;
     demo_dep demo_;
+    service demo_service_;
+    demo_async async_timer;
 
 public:
-    app(int count, b64_encoder b64_lib, demo_dep demo);
+    app(int count, b64_encoder b64_lib, demo_dep demo, service demo_service, demo_async timer_service);
     ~app();
     void runApp();
 };
 
-app::app(int count, b64_encoder b64_encoder, demo_dep demo) : count_(count), b64_lib(b64_encoder), demo_(demo)
+app::app(int count,
+         b64_encoder b64_encoder,
+         demo_dep demo, service demo_service, demo_async timer_service) : count_(count), b64_lib(b64_encoder),
+                                                                          demo_(demo),
+                                                                          demo_service_(demo_service),
+                                                                          async_timer(timer_service)
 {
     std::cout << "Inside main of di container" << std::endl;
     std::cout << "This is the injected value : " << count_ << std::endl;
@@ -42,6 +52,8 @@ void app::runApp()
     std::string decoded = b64_lib.decode(encoded);
     std::cout << "Decoded : " << decoded << std::endl;
     demo_.print_vals();
+    async_timer.timer_fn(5);
+    async_timer.async_runner();
 }
 
 namespace di = boost::di;
@@ -86,10 +98,13 @@ int main()
     {
         proc_exec = "my_proc";
     }
+    boost::asio::io_context io_ctx;
     auto injector = di::make_injector(
-    di::bind<int>().to(100),
-    di::bind<int>().named(a_val{}).to(200),
-    di::bind<int>().named(b_val{}).to(400));
+        di::bind<int>().to(100),
+        di::bind<int>().named(a_val{}).to(200),
+        di::bind<int>().named(b_val{}).to(400),
+        di::bind<iservice>.to<service>(),
+        di::bind<boost::asio::io_context>().to(io_ctx));
     injector.create<app>().runApp();
     return 0;
 }

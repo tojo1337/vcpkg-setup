@@ -1,8 +1,9 @@
 {
   "dependencies": [
+    "bext-di",
     "cpr",
     "cryptopp",
     "nlohmann-json",
-    "bext-di"
+    "boost-asio"
   ]
 }
