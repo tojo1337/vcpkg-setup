@@ -4,14 +4,14 @@
 #include <nlohmann/json.hpp>
 #include <string>
 #include <iostream>
-#include <cryptopp/aes.h>
-#include "./models/mislanious_structs.hpp"
-#include "./utils/b64_encoder.hpp"
 #include <boost/di.hpp>
+#include <cryptopp/aes.h>
 #include "./utils/demo_dep.hpp"
-#include "./utils/inf_example.hpp"
 #include "./utils/demo_async.hpp"
-#include <boost/asio.hpp>
+#include "./utils/inf_example.hpp"
+#include "./utils/b64_encoder.hpp"
+#include "./utils/async_tcp_chat.hpp"
+#include "./models/mislanious_structs.hpp"
 
 class app
 {
@@ -21,19 +21,30 @@ private:
     demo_dep demo_;
     service demo_service_;
     demo_async async_timer;
+    async_tcp_chat tcp_chat;
 
 public:
-    app(int count, b64_encoder b64_lib, demo_dep demo, service demo_service, demo_async timer_service);
+    app(int count,
+        b64_encoder b64_lib,
+        demo_dep demo,
+        service demo_service,
+        demo_async timer_service,
+        async_tcp_chat chat_service);
     ~app();
     void runApp();
 };
 
-app::app(int count,
-         b64_encoder b64_encoder,
-         demo_dep demo, service demo_service, demo_async timer_service) : count_(count), b64_lib(b64_encoder),
-                                                                          demo_(demo),
-                                                                          demo_service_(demo_service),
-                                                                          async_timer(timer_service)
+app::app(
+    int count,
+    b64_encoder b64_encoder,
+    demo_dep demo,
+    service demo_service,
+    demo_async timer_service,
+    async_tcp_chat chat_service) : count_(count), b64_lib(b64_encoder),
+                                   demo_(demo),
+                                   demo_service_(demo_service),
+                                   async_timer(timer_service),
+                                   tcp_chat(chat_service)
 {
     std::cout << "Inside main of di container" << std::endl;
     std::cout << "This is the injected value : " << count_ << std::endl;
@@ -54,6 +65,15 @@ void app::runApp()
     demo_.print_vals();
     async_timer.timer_fn(5);
     async_timer.async_runner();
+    tcp_chat.connect("127.0.0.1", "8080");
+    try
+    {
+        tcp_chat.chat__app_runner();
+    }
+    catch (std::exception &err)
+    {
+        std::cerr << err.what() << std::endl;
+    }
 }
 
 namespace di = boost::di;
