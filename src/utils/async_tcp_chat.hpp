@@ -3,6 +3,7 @@
 #include <string>
 #include <memory>
 #include <iostream>
+#include <atomic>
 
 class async_tcp_chat
 {
@@ -69,13 +70,25 @@ void async_tcp_chat::chat_listener()
     {
         while (1)
         {
-            std::vector<char> dyn_buffer;
+            std::vector<char> dyn_buffer(1024);
             boost::system::error_code error;
             size_t len = soc_connector->read_some(boost::asio::buffer(dyn_buffer), error);
+            if (error == boost::asio::error::eof ||
+                error == boost::asio::error::operation_aborted)
+            {
+                break;
+            }
+
             if (error)
+            {
                 throw boost::system::system_error(error);
-            std::string data = std::string(dyn_buffer.data());
-            std::cout << "Received from server : " << data << std::endl;
+            }
+
+            if (len > 0)
+            {
+                std::string data(dyn_buffer.data(), len);
+                std::cout << "Received from server : " << data << std::endl;
+            }
         }
     }
     catch (std::exception &err)
