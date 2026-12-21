@@ -70,14 +70,30 @@ void async_tcp_chat::chat_listener()
 {
     try
     {
+        std::string recv_buffer;
+        constexpr char delimiter = '\n';
+
         while (!brk_flag->load())
         {
-            std::vector<char> dyn_buffer(1024);
             boost::system::error_code error;
-            size_t len = soc_connector->read_some(boost::asio::buffer(dyn_buffer), error);
+            size_t len = boost::asio::read_until(
+                *soc_connector,
+                boost::asio::dynamic_buffer(recv_buffer),
+                delimiter,
+                error);
+
             if (error == boost::asio::error::eof ||
                 error == boost::asio::error::operation_aborted)
             {
+                if (!recv_buffer.empty())
+                {
+                    std::cout << "Received from server : " << recv_buffer;
+                    if (recv_buffer.back() != '\n')
+                    {
+                        std::cout << '\n';
+                    }
+                    recv_buffer.clear();
+                }
                 break;
             }
 
@@ -88,8 +104,9 @@ void async_tcp_chat::chat_listener()
 
             if (len > 0)
             {
-                std::string data(dyn_buffer.data(), len);
-                std::cout << "Received from server : " << data;
+                std::string message = recv_buffer.substr(0, len);
+                recv_buffer.erase(0, len);
+                std::cout << "Received from server : " << message;
             }
         }
     }
