@@ -10,19 +10,20 @@ class async_tcp_chat
 private:
     boost::asio::io_context &ctx;
     std::shared_ptr<boost::asio::ip::tcp::socket> soc_connector;
+    std::shared_ptr<std::atomic_bool> brk_flag;
 
 public:
-    async_tcp_chat(boost::asio::io_context &ctx);
+    async_tcp_chat(boost::asio::io_context &ctx, std::shared_ptr<std::atomic_bool> flag);
     ~async_tcp_chat() = default;
     void connect(std::string host, std::string port);
     void chat_with_server();
     void chat_listener();
     void threaded_runner();
-    void chat__app_runner();
+    void chat_app_runner();
 };
 
-async_tcp_chat::async_tcp_chat(boost::asio::io_context &context)
-    : ctx(context)
+async_tcp_chat::async_tcp_chat(boost::asio::io_context &context, std::shared_ptr<std::atomic_bool> flag)
+    : ctx(context), brk_flag(flag)
 {
 }
 
@@ -43,13 +44,14 @@ void async_tcp_chat::chat_with_server()
         const std::string exit_code = "/exit";
         std::cout << "Entering the chat client" << std::endl;
         std::cout << "Enter /exit to quit" << std::endl;
-        while (1)
+        while (!brk_flag->load())
         {
             std::string data;
             std::getline(std::cin, data);
             if (data.compare(0, exit_code.size(), exit_code) == 0)
             {
                 std::cout << "Bye!!!" << std::endl;
+                brk_flag->store(true);
                 break;
             }
             else
@@ -68,7 +70,7 @@ void async_tcp_chat::chat_listener()
 {
     try
     {
-        while (1)
+        while (!brk_flag->load())
         {
             std::vector<char> dyn_buffer(1024);
             boost::system::error_code error;
@@ -87,7 +89,7 @@ void async_tcp_chat::chat_listener()
             if (len > 0)
             {
                 std::string data(dyn_buffer.data(), len);
-                std::cout << "Received from server : " << data << std::endl;
+                std::cout << "Received from server : " << data;
             }
         }
     }
@@ -144,7 +146,7 @@ void async_tcp_chat::threaded_runner()
     }
 }
 
-void async_tcp_chat::chat__app_runner()
+void async_tcp_chat::chat_app_runner()
 {
     try
     {

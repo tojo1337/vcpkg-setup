@@ -68,7 +68,7 @@ void app::runApp()
     tcp_chat.connect("127.0.0.1", "8080");
     try
     {
-        tcp_chat.chat__app_runner();
+        tcp_chat.chat_app_runner();
     }
     catch (std::exception &err)
     {
@@ -119,6 +119,7 @@ int main()
         proc_exec = "my_proc";
     }
     boost::asio::io_context io_ctx;
+    auto brk_flag = std::make_unique<std::atomic_bool>(false);
     auto injector = di::make_injector(
         di::bind<int>().to(100),
         di::bind<int>().named(a_val{}).to(200),
