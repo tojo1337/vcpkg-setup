@@ -12,6 +12,7 @@
 #include "./utils/b64_encoder.hpp"
 #include "./utils/async_tcp_chat.hpp"
 #include "./models/mislanious_structs.hpp"
+#include "./store/state_machine.hpp"
 
 class app
 {
@@ -127,5 +128,12 @@ int main()
         di::bind<iservice>.to<service>(),
         di::bind<boost::asio::io_context>().to(io_ctx));
     injector.create<app>().runApp();
+    state_mahine::Machine machine;
+    machine.initiate();
+    std::cout << "Current inner value : " << machine.get_current_value() << std::endl;
+    machine.process_event(state_mahine::humiliatedEvt());
+    std::cout << "Current inner value : " << machine.get_current_value() << std::endl;
+    machine.process_event(state_mahine::praisedEvt());
+    std::cout << "Current inner value : " << machine.get_current_value() << std::endl;
     return 0;
 }
