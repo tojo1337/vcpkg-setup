@@ -24,6 +24,8 @@ namespace state_mahine
 
     struct praisedEvt : public chart::event<praisedEvt>
     {
+        praisedEvt(std::string type = "") : entry_type(type) {};
+        std::string entry_type;
     };
     struct humiliatedEvt : public chart::event<humiliatedEvt>
     {
@@ -62,9 +64,9 @@ namespace state_mahine
 
         typedef chart::custom_reaction<praisedEvt> reactions;
 
-        chart::result react(const praisedEvt &)
+        chart::result react(const praisedEvt &evt)
         {
-            outermost_context().current_mood = "happy";
+            outermost_context().current_mood = evt.entry_type.empty() ? "happy" : evt.entry_type;
             return transit<HappyState>();
         }
     };
@@ -79,9 +81,9 @@ namespace state_mahine
             chart::custom_reaction<humiliatedEvt>>
             reactions;
 
-        chart::result react(const praisedEvt &)
+        chart::result react(const praisedEvt &evt)
         {
-            outermost_context().current_mood = "happy";
+            outermost_context().current_mood = evt.entry_type.empty() ? "happy" : evt.entry_type;
             return transit<HappyState>();
         }
 

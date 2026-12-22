@@ -13,6 +13,7 @@
 #include "./utils/async_tcp_chat.hpp"
 #include "./models/mislanious_structs.hpp"
 #include "./store/state_machine.hpp"
+#include "./models/demo_enum.hpp"
 
 class app
 {
@@ -119,15 +120,15 @@ int main()
     // {
     //     proc_exec = "my_proc";
     // }
-    boost::asio::io_context io_ctx;
-    auto brk_flag = std::make_unique<std::atomic_bool>(false);
-    auto injector = di::make_injector(
-        di::bind<int>().to(100),
-        di::bind<int>().named(a_val{}).to(200),
-        di::bind<int>().named(b_val{}).to(400),
-        di::bind<iservice>.to<service>(),
-        di::bind<boost::asio::io_context>().to(io_ctx));
-    injector.create<app>().runApp();
+    // boost::asio::io_context io_ctx;
+    // auto brk_flag = std::make_unique<std::atomic_bool>(false);
+    // auto injector = di::make_injector(
+    //     di::bind<int>().to(100),
+    //     di::bind<int>().named(a_val{}).to(200),
+    //     di::bind<int>().named(b_val{}).to(400),
+    //     di::bind<iservice>.to<service>(),
+    //     di::bind<boost::asio::io_context>().to(io_ctx));
+    // injector.create<app>().runApp();
     state_mahine::Machine machine;
     machine.initiate();
     std::cout << "Current inner value : " << machine.get_current_value() << std::endl;
@@ -135,5 +136,13 @@ int main()
     std::cout << "Current inner value : " << machine.get_current_value() << std::endl;
     machine.process_event(state_mahine::praisedEvt());
     std::cout << "Current inner value : " << machine.get_current_value() << std::endl;
+    machine.process_event(state_mahine::humiliatedEvt());
+    std::cout << "Current inner value : " << machine.get_current_value() << std::endl;
+    machine.process_event(state_mahine::praisedEvt("Toshi it's party time !!!"));
+    std::cout << "Current inner value : " << machine.get_current_value() << std::endl;
+    std::cout
+        << "Vehicle value for car is : "
+        << demo_enum::get_vehicle_value(demo_enum::Vehicles::car)
+        << std::endl;
     return 0;
 }
